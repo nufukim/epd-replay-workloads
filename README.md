@@ -1,6 +1,6 @@
 # EPD Multi-Turn Multimodal Replay Workloads
 
-Private benchmark workload repository for disaggregated Encode-Prefill-Decode (EPD) evaluation in `ispobock/sglang-minimax-collab#358`.
+Benchmark workload repository for disaggregated Encode-Prefill-Decode (EPD) evaluation.
 
 ## Dataset: `v2_448_full` (Release [`v2-448-full`](https://github.com/nufukim/epd-replay-workloads/releases/tag/v2-448-full))
 
@@ -31,15 +31,13 @@ Offline multi-turn, multi-image long-trajectory workload used in **Table 1 (`16P
 ### Download, Reassemble & Verify
 
 ```bash
-gh release download v2-448-full --repo nufukim/epd-replay-workloads -D v2_448_full
-cd v2_448_full
-cat trajectories.jsonl.gz.part00 \
-    trajectories.jsonl.gz.part01 \
-    trajectories.jsonl.gz.part02 \
-    trajectories.jsonl.gz.part03 \
-    trajectories.jsonl.gz.part04 \
-    trajectories.jsonl.gz.part05 \
-    trajectories.jsonl.gz.part06 > trajectories.jsonl.gz
+mkdir -p v2_448_full && cd v2_448_full
+BASE="https://github.com/nufukim/epd-replay-workloads/releases/download/v2-448-full"
+for f in SHA256SUMS build_summary.json manifest.json tools.json tools.json.bak_anthropic recorded_assistants.json.gz \
+         trajectories.jsonl.gz.part{00..06}; do
+    echo "${BASE}/${f}"
+done | xargs -P 4 -n 1 curl -fLO
+cat trajectories.jsonl.gz.part{00..06} > trajectories.jsonl.gz
 sha256sum -c SHA256SUMS
 rm -f trajectories.jsonl.gz.part*
 ```
